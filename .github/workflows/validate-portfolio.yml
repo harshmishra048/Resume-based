@@ -1,0 +1,33 @@
+name: Validate developer universe
+
+on:
+  push:
+    branches:
+      - developer-universe-upgrade
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Build existing React portfolio
+        run: npm run build
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check public/static/universe.js
+          node --check src/index.js
